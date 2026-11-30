@@ -1,32 +1,24 @@
-# 0_Home.py
 
 import streamlit as st
 from supabase_client import get_supabase_client
 from style_utils import add_custom_css 
 
-# --- PAGE CONFIGURATION ---
 st.set_page_config(
     page_title="Care-AI Analytics | Home", 
     page_icon="🩺",
     layout="centered"
 )
 
-# --- CUSTOM STYLING ---
 add_custom_css()
 
-# --- INITIALIZE SUPABASE CLIENT ---
 supabase = get_supabase_client()
 
-# --- USER AUTHENTICATION ---
 st.title("Care-AI Analytics: The Integrated Health Co-Pilot")
 
-# Initialize session state to keep track of user's login status
 if 'user' not in st.session_state:
     st.session_state.user = None
 
-# --- Main App Logic ---
 
-# If user is not logged in, show the login/signup form
 if st.session_state.user is None:
     st.write("Welcome! Please sign in or create an account to continue.")
     
@@ -65,7 +57,6 @@ if st.session_state.user is None:
                 except Exception as e:
                     st.error(f"Error during login: {e}")
 
-# If the user IS logged in, show the main application content
 else:
     st.success(f"Welcome back, {st.session_state.user.user.email}!")
     st.markdown("---")
