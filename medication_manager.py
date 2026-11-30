@@ -1,4 +1,3 @@
-# medication_manager.py
 """
 Medication Manager Module
 Provides functionality for tracking medications, dosages, schedules, and reminders.
@@ -74,7 +73,6 @@ class MedicationManager:
         
         next_dose = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
         
-        # If the time has already passed today, schedule for tomorrow
         if next_dose <= now:
             next_dose += timedelta(days=1)
         
