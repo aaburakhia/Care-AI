@@ -9,16 +9,13 @@ import onnxruntime as ort
 from huggingface_hub import hf_hub_download
 from style_utils import add_custom_css
 
-# --- Page Configuration & Styling ---
 st.set_page_config(page_title="Care-AI | Diagnostic Imaging", page_icon="🩻", layout="wide")
 add_custom_css()
 
-# --- Authentication Check ---
 if 'user' not in st.session_state or st.session_state.user is None:
     st.warning("Please log in to access this page.")
     st.stop()
 
-# --- Model Loading ---
 @st.cache_resource
 def load_model(model_filename):
     repo_id = "aaburakhia/Pneumonia-Detector-CareAI"
@@ -32,8 +29,6 @@ def load_model(model_filename):
     try: return ort.InferenceSession(model_path)
     except Exception as e: st.error(f"Failed to load ONNX model '{model_filename}': {e}"); return None
 
-# --- Preprocessing Functions (9 Functions) ---
-# Standardizing most to 224x224 as per standard Transfer Learning architectures
 
 def preprocess_for_pneumonia(image: Image.Image):
     img_resized = image.resize((150, 150)).convert('RGB')
@@ -80,7 +75,6 @@ def preprocess_for_oral_cancer(image: Image.Image):
     img_array = (np.array(img_resized) / 255.0).astype(np.float32)
     return np.expand_dims(img_array, axis=0)
 
-# --- Sidebar ---
 with st.sidebar:
     st.header("About This Hub")
     st.markdown("This Care-AI tool uses several deep learning models to analyze different types of medical images.")
@@ -99,12 +93,10 @@ with st.sidebar:
         """)
     st.info("This is a proof-of-concept and not a substitute for professional medical diagnosis.")
 
-# --- Main Page Layout ---
 st.title("Care-AI Diagnostic Imaging Hub")
 st.write("Select a detection tool below to begin your analysis.")
 st.divider()
 
-# --- Tab-Based UI (9 Tabs) ---
 tabs = st.tabs([
     "🫁 Pneumonia", 
     "🎀 Breast Cancer", 
@@ -117,12 +109,8 @@ tabs = st.tabs([
     "🦷 Oral Cancer"
 ])
 
-# Unpack tabs
 p_tab, bc_tab, k_tab, br_tab, col_tab, lung_tab, cerv_tab, lymph_tab, oral_tab = tabs
 
-# ---------------------------------------------------------
-# 1. PNEUMONIA TAB
-# ---------------------------------------------------------
 with p_tab:
     st.header("Pneumonia Detection (X-Ray)")
     col1, col2 = st.columns(2)
@@ -151,9 +139,6 @@ with p_tab:
                         if score > 0.7: st.error(f"**Finding:** Pneumonia Likely Detected (Confidence: {score*100:.2f}%)", icon="🏥")
                         else: st.success(f"**Finding:** Pneumonia Not Detected (Confidence: {(1-score)*100:.2f}%)", icon="🛡️")
 
-# ---------------------------------------------------------
-# 2. BREAST CANCER TAB
-# ---------------------------------------------------------
 with bc_tab:
     st.header("Breast Cancer Detection (Mammogram)")
     col1, col2 = st.columns(2)
@@ -182,9 +167,6 @@ with bc_tab:
                         if score > 0.5: st.success(f"**Finding:** Benign Cells Detected (Confidence: {score*100:.2f}%)", icon="✅")
                         else: st.error(f"**Finding:** Malignant Cells Likely Detected (Confidence: {(1-score)*100:.2f}%)", icon="⚠️")
 
-# ---------------------------------------------------------
-# 3. KIDNEY CANCER TAB
-# ---------------------------------------------------------
 with k_tab:
     st.header("Kidney Cancer Detection (CT Scan)")
     col1, col2 = st.columns(2)
@@ -213,9 +195,6 @@ with k_tab:
                         if score > 0.5: st.error(f"**Finding:** Tumor Likely Detected (Confidence: {score*100:.2f}%)", icon="🔬")
                         else: st.success(f"**Finding:** No Tumor Detected (Confidence: {(1-score)*100:.2f}%)", icon="🛡️")
 
-# ---------------------------------------------------------
-# 4. BRAIN TUMOR TAB
-# ---------------------------------------------------------
 with br_tab:
     st.header("Brain Tumor Type Classifier (MRI)")
     st.warning("**Important:** Classifies tumor type if present.", icon="⚠️")
@@ -248,9 +227,6 @@ with br_tab:
                         classes = ["Glioma Tumor", "Meningioma Tumor", "Pituitary Tumor"]
                         st.error(f"**Finding:** {classes[idx]} (Confidence: {conf:.2f}%)", icon="🔬")
 
-# ---------------------------------------------------------
-# 5. COLON CANCER TAB
-# ---------------------------------------------------------
 with col_tab:
     st.header("Colon Cancer Detection (Histopathology)")
     col1, col2 = st.columns(2)
@@ -279,9 +255,6 @@ with col_tab:
                         if score > 0.5: st.error(f"**Finding:** Adenocarcinoma Detected (Confidence: {score*100:.2f}%)", icon="⚠️")
                         else: st.success(f"**Finding:** Benign Tissue Detected (Confidence: {(1-score)*100:.2f}%)", icon="✅")
 
-# ---------------------------------------------------------
-# 6. LUNG CANCER TAB
-# ---------------------------------------------------------
 with lung_tab:
     st.header("Lung Cancer Classifier (Histopathology)")
     col1, col2 = st.columns(2)
@@ -315,9 +288,6 @@ with lung_tab:
                         if "Benign" in finding: st.success(f"**Finding:** {finding} (Confidence: {conf:.2f}%)", icon="✅")
                         else: st.error(f"**Finding:** {finding} (Confidence: {conf:.2f}%)", icon="⚠️")
 
-# ---------------------------------------------------------
-# 7. CERVICAL CANCER TAB
-# ---------------------------------------------------------
 with cerv_tab:
     st.header("Cervical Cancer Cell Classifier")
     col1, col2 = st.columns(2)
@@ -355,9 +325,6 @@ with cerv_tab:
                         if idx < 2: st.error(f"**Finding:** {finding} (Abnormal) (Confidence: {conf:.2f}%)", icon="⚠️")
                         else: st.success(f"**Finding:** {finding} (Normal/Benign) (Confidence: {conf:.2f}%)", icon="✅")
 
-# ---------------------------------------------------------
-# 8. LYMPHOMA TAB
-# ---------------------------------------------------------
 with lymph_tab:
     st.header("Lymphoma Subtype Classifier")
     col1, col2 = st.columns(2)
@@ -390,9 +357,6 @@ with lymph_tab:
                         finding = classes[idx]
                         st.error(f"**Finding:** {finding} (Confidence: {conf:.2f}%)", icon="🩸")
 
-# ---------------------------------------------------------
-# 9. ORAL CANCER TAB
-# ---------------------------------------------------------
 with oral_tab:
     st.header("Oral Cancer Detection")
     col1, col2 = st.columns(2)
