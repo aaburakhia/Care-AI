@@ -2,7 +2,6 @@ import streamlit as st
 import google.generativeai as genai
 import json
 
-# --- Helper Function for Schema Validation ---
 def validate_json_schema(data: dict) -> bool:
     """
     Validates if the received JSON matches our expected schema.
@@ -20,7 +19,6 @@ def validate_json_schema(data: dict) -> bool:
             
     return True
 
-# --- Main Analysis Function ---
 def get_symptom_analysis(symptoms_description: str) -> dict:
     """
     Analyzes user symptoms using the Gemini API with a robust, structured prompt.
@@ -94,14 +92,11 @@ def get_symptom_analysis(symptoms_description: str) -> dict:
         response = model.generate_content(symptoms_description)
         cleaned_response = response.text.strip().replace('```json', '').replace('```', '').strip()
         
-        # Parse the JSON
         data = json.loads(cleaned_response)
 
-        # Handle the specific non-symptom error case from our prompt
         if "error" in data:
             return data
 
-        # Validate the schema of the successful response
         if not validate_json_schema(data):
              raise ValueError("JSON output does not match the required schema.")
 
@@ -132,7 +127,6 @@ def get_mindwell_response_stream(chat_history):
         st.error("Error configuring the Gemini API. Please check your API key.")
         st.stop()
 
-    # This is the specialized system prompt that defines the chatbot's persona and rules.
     mindwell_system_prompt = """
     You are MindWell, an AI mental health support companion. Your purpose is to provide a safe, empathetic, and supportive space for users to express their thoughts and feelings.
 
@@ -149,19 +143,13 @@ def get_mindwell_response_stream(chat_history):
         system_instruction=mindwell_system_prompt
     )
 
-    # The gemini-pro model uses a specific format for history
-    # We need to ensure the user's messages have the role "user" and the model's have "model"
-    # The current st.session_state format ("assistant") needs to be converted
     gemini_history = []
     for msg in chat_history:
         role = "model" if msg["role"] == "assistant" else msg["role"]
         gemini_history.append({'role': role, 'parts': [msg['content']]})
 
-    # Start a chat session with the converted history
     chat = model.start_chat(history=gemini_history)
     
-    # Get the latest prompt from the user
     latest_prompt = gemini_history[-1]['parts'][0]
 
-    # Send the message and return the streaming response
     return chat.send_message(latest_prompt, stream=True)
