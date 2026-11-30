@@ -1,4 +1,3 @@
-# pages/Symptom_Checker.py
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -10,29 +9,24 @@ from gemini_client import get_symptom_analysis
 from supabase_client import get_supabase_client, save_symptom_analysis, get_symptom_history
 from style_utils import add_custom_css
 
-# --- Page Configuration & Styling ---
 st.set_page_config(page_title="Symptom Analysis", page_icon="🩺")
 add_custom_css()
 st.title("AI-Powered Symptom Analysis")
 
-# --- Authentication & Supabase Client ---
 if 'user' not in st.session_state or st.session_state.user is None:
     st.warning("Please log in to access this page.")
     st.stop()
     
 supabase = get_supabase_client()
 
-# --- Create Tabs for Checker and History ---
 tab1, tab2 = st.tabs(["Check Symptoms", "View History"])
 
 
-# --- Tab 1: The Symptom Checker Tool ---
 with tab1:
     st.header("Check Your Symptoms")
     st.write("Describe your symptoms, and our AI co-pilot will provide a preliminary analysis and suggest next steps.")
     st.info("This tool does **not** provide a medical diagnosis. Always consult with a healthcare professional for health concerns.", icon="⚠️")
 
-    # Input validation function (specific to this tab)
     def is_valid_input(symptoms: str) -> bool:
         if len(symptoms.split()) < 3:
             st.error("Please provide a more detailed description (at least 3 words).")
@@ -63,9 +57,7 @@ with tab1:
                 else:
                     st.toast("Could not save to history.", icon="❌")
                 
-                # Display logic
                 st.subheader("Analysis Results")
-                # ... (display logic remains the same)
                 if "disclaimer" in analysis_result:
                     st.warning(f"**Disclaimer:** {analysis_result['disclaimer']}")
                 if "overall_assessment" in analysis_result:
@@ -86,7 +78,6 @@ with tab1:
                         st.info(f"**Suggested Next Steps:** {next_steps}", icon="🏠")
                     st.write("---")
 
-# --- Tab 2: The User's Analysis History ---
 with tab2:
     st.header("Your Analysis History")
     history_data = get_symptom_history(supabase)
