@@ -1,4 +1,3 @@
-# style_utils.py
 import streamlit as st
 
 def add_custom_css():
